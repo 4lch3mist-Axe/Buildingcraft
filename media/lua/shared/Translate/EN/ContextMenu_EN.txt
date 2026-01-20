@@ -1,0 +1,9 @@
+ContextMenu_EN = {
+	ContextMenu_BuildingCraft = "Building Craft",
+	ContextMenu_BulbConversion = "Conversion",
+	ContextMenu_ConversionTo = "Conversion To",
+	ContextMenu_ConversionOne = "Conversion One",
+	ContextMenu_ConversionHalf = "Conversion Half",
+	ContextMenu_ConversionAll = "Conversion All",
+	ContextMenu_DeleteStreetCurb = "Delete StreetCurb",
+}

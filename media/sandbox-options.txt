@@ -1,0 +1,229 @@
+
+VERSION = 1,
+
+option BuildingCraftDivider4
+{
+    type = boolean,
+    default = false,
+    page = BuildingCraft,
+    translation = BuildingCraftDivider4,
+}
+
+option MenuNotStayingOnTop
+{
+    type = boolean,
+    default = false,
+    page = BuildingCraft,
+    translation = MenuNotStayingOnTop,
+}
+
+option BuildingCraftDisableMenu
+{
+    type = boolean,
+    default = false,
+    page = BuildingCraft,
+    translation = BuildingCraftDisableMenu,
+}
+
+option BuildingCraftDivider3
+{
+    type = boolean,
+    default = false,
+    page = BuildingCraft,
+    translation = BuildingCraftDivider3,
+}
+
+option DisableBulbConversion
+{
+    type = boolean,
+    default = false,
+    page = BuildingCraft,
+    translation = DisableBulbConversion,
+}
+
+option BuildingCraftDivider0
+{
+    type = boolean,
+    default = false,
+    page = BuildingCraft,
+    translation = BuildingCraftDivider0,
+}
+
+option IsDoorInvincible
+{
+    type = boolean,
+    default = false,
+    page = BuildingCraft,
+    translation = IsDoorInvincible,
+}
+
+option IsWallFenceInvincible
+{
+    type = boolean,
+    default = false,
+    page = BuildingCraft,
+    translation = IsWallFenceInvincible,
+}
+
+option IsAllTileInvincible
+{
+    type = boolean,
+    default = false,
+    page = BuildingCraft,
+    translation = IsAllTileInvincible,
+}
+
+option BuildingCraftDivider1
+{
+    type = boolean,
+    default = false,
+    page = BuildingCraft,
+    translation = BuildingCraftDivider1,
+}
+
+option IsCrateCustomizeSizeCapacity
+{
+    type = boolean,
+    default = false,
+    page = BuildingCraft,
+    translation = IsCrateCustomizeSizeCapacity,
+}
+
+option CrateCustomizeSizeCapacity
+{
+	type = integer,
+	min = 0,
+	max = 5000,
+	default = 50,
+	page = BuildingCraft,
+	translation = CrateCustomizeSizeCapacity,
+}
+
+option IsLogsCustomizeSizeCapacity
+{
+    type = boolean,
+    default = false,
+    page = BuildingCraft,
+    translation = IsLogsCustomizeSizeCapacity,
+}
+
+option LogsCustomizeSizeCapacity
+{
+	type = integer,
+	min = 0,
+	max = 5000,
+	default = 50,
+	page = BuildingCraft,
+	translation = LogsCustomizeSizeCapacity,
+}
+
+option IsMetalCustomizeSizeCapacity
+{
+    type = boolean,
+    default = false,
+    page = BuildingCraft,
+    translation = IsMetalCustomizeSizeCapacity,
+}
+
+option MetalCustomizeSizeCapacity
+{
+	type = integer,
+	min = 0,
+	max = 5000,
+	default = 50,
+	page = BuildingCraft,
+	translation = MetalCustomizeSizeCapacity,
+}
+
+option IsFridgeCustomizeSizeCapacity
+{
+    type = boolean,
+    default = false,
+    page = BuildingCraft,
+    translation = IsFridgeCustomizeSizeCapacity,
+}
+
+option FridgeCustomizeSizeCapacity
+{
+	type = integer,
+	min = 0,
+	max = 5000,
+	default = 50,
+	page = BuildingCraft,
+	translation = FridgeCustomizeSizeCapacity,
+}
+
+option FreezerCustomizeSizeCapacity
+{
+	type = integer,
+	min = 0,
+	max = 5000,
+	default = 50,
+	page = BuildingCraft,
+	translation = FreezerCustomizeSizeCapacity,
+}
+
+option IsAllCustomizeSizeCapacity
+{
+    type = boolean,
+    default = false,
+    page = BuildingCraft,
+    translation = IsAllCustomizeSizeCapacity,
+}
+
+option AllCustomizeSizeCapacity
+{
+	type = integer,
+	min = 0,
+	max = 5000,
+	default = 50,
+	page = BuildingCraft,
+	translation = AllCustomizeSizeCapacity,
+}
+
+option BuildingCraftDivider2
+{
+    type = boolean,
+    default = false,
+    page = BuildingCraft,
+    translation = BuildingCraftDivider2,
+}
+
+option BuildingCraftMaterialChange
+{
+    type = boolean,
+    default = true,
+    page = BuildingCraft,
+    translation = BuildingCraftMaterialChange,
+}
+
+option BuildingWallPaintConsumption
+{
+	type = integer,
+	min = 0,
+	max = 100,
+	default = 2,
+	page = BuildingCraft,
+	translation = BuildingWallPaintConsumption,
+}
+
+option BuildingHightScrapMetalConsumption
+{
+	type = integer,
+	min = 0,
+	max = 100,
+	default = 2,
+	page = BuildingCraft,
+	translation = BuildingHightScrapMetalConsumption,
+}
+
+option BuildingGlassWallWindowGlassPanelConsumption
+{
+	type = integer,
+	min = 0,
+	max = 100,
+	default = 0,
+	page = BuildingCraft,
+	translation = BuildingGlassWallWindowGlassPanelConsumption,
+}
+

@@ -1,0 +1,408 @@
+--***********************************************************
+--**                    ROBERT JOHNSON                     **
+--***********************************************************
+
+ISBuildTwoTileFurniture = ISBuildingObject:derive("ISBuildTwoTileFurniture");
+
+
+
+-- 获取第二格贴图(根据朝向)
+function ISBuildTwoTileFurniture:getSecondSpriteS(north)
+	--print('self.north:',self.north)
+	if north then 
+		return self.northSprite2;
+	else 
+		return self.sprite2;
+	end 
+end
+
+-- 获取第二格位置
+function ISBuildTwoTileFurniture:getSecondSquarePosS(x, y, z, north)
+	if north then 
+		return x + 1, y, z;
+	else 
+		return x, y - 1, z;
+	end 
+end
+
+-- 创建
+function ISBuildTwoTileFurniture:create(x, y, z, north, sprite)
+    local cell = getWorld():getCell()
+    self.sq = cell:getGridSquare(x, y, z)
+
+    -- 获取第二格位置和贴图
+    local x2, y2, z2 = self:getSecondSquarePosS(x, y, z, north)
+    local sprite2 = self:getSecondSpriteS(north)
+
+    -- 统一计算基准高度（以主格为准）
+    local offsetY = 0
+    if self.sq then
+        local sharedSprite = getSprite(sprite)
+        if sharedSprite then
+            local props = ISMoveableSpriteProps.new(sharedSprite)
+			local objProps = sharedSprite:getProperties();
+			if objProps then 
+				if objProps:has("IsStackable") then
+					offsetY = props:getTotalTableHeight(self.sq)
+				elseif objProps:has("IsTableTop") then
+					local surfaceHeight = tonumber(objProps:get("Surface")) or 0
+					local furnitureHeight = props:getTotalTableHeight(self.sq)
+					offsetY = furnitureHeight - surfaceHeight
+				end 
+			end 
+        end
+    end
+
+    self:createPart(x, y, z, north, sprite, offsetY)     -- 主格
+    self:createPart(x2, y2, z2, north, sprite2, offsetY) -- 次格
+
+    buildUtil.consumeMaterial(self)
+end
+
+-- 创建单个家具部件
+function ISBuildTwoTileFurniture:createPart(x, y, z, north, sprite, offsetY)
+	local cell = getWorld():getCell();
+	local square = cell:getGridSquare(x, y, z);
+	
+    local javaObject
+
+	if self.stype == 'IsLight' then 
+		javaObject = IsoLightSwitch.new(cell, square, getSprite(sprite), self.sq:getRoomID());
+		javaObject:getModData()['IsLighting'] = true;
+		javaObject:setPower(2);
+		javaObject:addLightSourceFromSprite();
+		javaObject:update();
+
+	elseif self.stype == 'IsCombinationWasherDryer' then 
+		javaObject = IsoCombinationWasherDryer.new(cell, square, getSprite(sprite));
+		javaObject:setMovedThumpable(true);
+
+	elseif self.stype == 'IsWasherDryer' then 
+		javaObject = IsoClothingDryer.new(cell, square, getSprite(sprite));
+		javaObject:setMovedThumpable(true);
+
+	elseif self.stype == 'IsClothingWasher' then
+		javaObject = IsoClothingWasher.new(cell, square, getSprite(sprite));
+		javaObject:setMovedThumpable(true);
+	else 
+		javaObject = IsoThumpable.new(cell, square, sprite, north, self);
+		buildUtil.setInfo(javaObject, self);
+		javaObject:setMaxHealth(self:getHealth());
+		javaObject:setHealth(javaObject:getMaxHealth());
+		javaObject:setBreakSound(IsoThumpable.GetBreakFurnitureSound(sprite));
+	end 
+
+	if self.containerType ~= 'none' then
+		self.capacity = 50;
+		local freezercapacity = 20
+		local objSprite = getSprite(sprite);
+		if objSprite then
+			local objProps = objSprite:getProperties();
+			if objProps then
+				local isset = false
+				self.capacity = tonumber(objProps:get("ContainerCapacity"))
+				freezercapacity = tonumber(objProps:get("FreezerCapacity"))
+				if not self.capacity then 
+					self.capacity = 50
+				end 
+				if not freezercapacity then 
+					freezercapacity = 20
+				end 
+				local szTyep = objProps:get("container")
+				if not szTyep or szTyep == '' then 
+					szTyep = self.containerType
+				end 
+				if (szTyep == 'crate' or szTyep == 'militarycrate' or szTyep == 'cardboardbox' or 
+						szTyep == 'locker') and SandboxVars.IsCrateCustomizeSizeCapacity then
+				--if objProps:get("container") == 'crate' and SandboxVars.IsCrateCustomizeSizeCapacity then
+					self.capacity = SandboxVars.CrateCustomizeSizeCapacity;
+					isset = true
+				elseif (szTyep == 'firewoodstackmt' or szTyep == 'logs') and SandboxVars.IsLogsCustomizeSizeCapacity then
+					self.capacity = SandboxVars.LogsCustomizeSizeCapacity;
+					isset = true
+				elseif objProps:get("GroupName") == 'Metalworking' and 
+					objProps:get("CustomName") == 'Shelves' and 
+					SandboxVars.IsMetalCustomizeSizeCapacity then
+					self.capacity = SandboxVars.MetalCustomizeSizeCapacity;
+					isset = true
+				elseif szTyep == 'fridge' and SandboxVars.IsFridgeCustomizeSizeCapacity then
+					self.capacity = SandboxVars.FridgeCustomizeSizeCapacity;
+					isset = true
+				end
+	
+				if SandboxVars.IsAllCustomizeSizeCapacity and isset == false then
+					self.capacity = SandboxVars.AllCustomizeSizeCapacity;
+				end
+			end
+		end
+		javaObject:createContainersFromSpriteProperties();
+		for i = 1, javaObject:getContainerCount() do
+			local container = javaObject:getContainerByIndex(i - 1);
+			if SandboxVars.IsFridgeCustomizeSizeCapacity and container:getType() == "fridge" then
+				self.capacity = SandboxVars.FridgeCustomizeSizeCapacity;
+				container:setCapacity(SandboxVars.FridgeCustomizeSizeCapacity);
+				
+				FurnitureCapacityOverride.setCapacity(javaObject, SandboxVars.FridgeCustomizeSizeCapacity)
+			elseif SandboxVars.IsAllCustomizeSizeCapacity and container:getType() == "fridge" then
+				self.capacity = SandboxVars.AllCustomizeSizeCapacity;
+				container:setCapacity(SandboxVars.AllCustomizeSizeCapacity);
+				
+				FurnitureCapacityOverride.setCapacity(javaObject, SandboxVars.AllCustomizeSizeCapacity)
+			else 
+				container:setCapacity(self.capacity);
+				
+				FurnitureCapacityOverride.setCapacity(javaObject, self.capacity)
+			end
+			container:setExplored(true);
+		end
+		local freezer = javaObject:getContainerByType("freezer")
+		if freezer then 
+			if SandboxVars.IsFridgeCustomizeSizeCapacity then 
+				freezer:setCapacity(SandboxVars.FreezerCustomizeSizeCapacity);
+				
+				FurnitureCapacityOverride.setFreezerCapacity(javaObject, SandboxVars.FreezerCustomizeSizeCapacity)
+			elseif SandboxVars.IsAllCustomizeSizeCapacity then 
+				freezer:setCapacity(SandboxVars.AllCustomizeSizeCapacity);
+				
+				FurnitureCapacityOverride.setFreezerCapacity(javaObject, SandboxVars.AllCustomizeSizeCapacity)
+			else 
+				freezer:setCapacity(freezercapacity);
+				
+				FurnitureCapacityOverride.setFreezerCapacity(javaObject, freezercapacity)
+			end 
+			freezer:setExplored(true);
+		end 
+
+	end
+
+    if offsetY then
+        javaObject:setRenderYOffset(offsetY)
+    end
+
+    square:AddSpecialObject(javaObject)
+    javaObject:transmitCompleteItemToClients()
+    square:RecalcAllWithNeighbours(true)
+end
+
+-- 获取第二格贴图(根据朝向)
+function ISBuildTwoTileFurniture:getSecondSprite()
+	--print('self.north:',self.north)
+	if self.north then 
+		return self.northSprite2;
+	else 
+		return self.sprite2;
+	end 
+end
+
+-- 获取第二格位置
+function ISBuildTwoTileFurniture:getSecondSquarePos(x, y, z)
+	if self.north then 
+		return x + 1, y, z;
+	else 
+		return x, y - 1, z;
+	end 
+end
+
+
+-- 家具生命值计算
+function ISBuildTwoTileFurniture:getHealth()
+    return 150 + buildUtil.getWoodHealth(self); -- 
+end
+
+
+function ISBuildTwoTileFurniture:isSquareValid(square)
+	if not square then return false end
+	
+	--if self.needToBeAgainstWall then
+	--	local isBeAgainstWall = false
+	--	if self.west or self.north then 
+	--		for i=0,square:getObjects():size()-1 do
+	--			local obj = square:getObjects():get(i);
+	--			local objProps = obj:getProperties();
+	--			if objProps then 
+	--				if self.west and (objProps:has("WallW") or objProps:has(IsoFlagType.WindowW)) then 
+	--					isBeAgainstWall = true
+	--				elseif self.north and (objProps:has("WallN") or objProps:has(IsoFlagType.WindowN)) then 
+	--					isBeAgainstWall = true
+	--				elseif objProps:has("WallNW") then 
+	--					isBeAgainstWall = true
+	--				end 
+	--			end 
+	--		end 
+	--	else 
+	--		local square2 = nil
+	--		if self.east then 
+	--			square2 = getCell():getGridSquare(square:getX() + 1, square:getY(), square:getZ());
+	--		elseif self.south then 
+	--			square2 = getCell():getGridSquare(square:getX(), square:getY() + 1, square:getZ());
+	--		end 
+	--		if square2 then 
+	--			for i=0,square2:getObjects():size()-1 do 
+	--				local obj = square2:getObjects():get(i);
+	--				local objProps = obj:getProperties();
+	--				if objProps then 
+	--					if self.east and (objProps:has("WallW") or objProps:has(IsoFlagType.WindowW)) then 
+	--						isBeAgainstWall = true
+	--					elseif self.south and (objProps:has("WallN") or objProps:has(IsoFlagType.WindowN)) then 
+	--						isBeAgainstWall = true
+	--					elseif objProps:has("WallNW") then 
+	--						isBeAgainstWall = true
+	--					end 
+	--				end 
+	--			end 
+	--		end 
+	--	end 
+	--	if not isBeAgainstWall then 
+	--		return false
+	--	end 
+	--end
+	return true
+	--return square:isFreeOrMidair(false)
+end
+
+-- 完整的两格有效性检查
+function ISBuildTwoTileFurniture:isValid(square)
+    if not ISBuildingObject.isValid(self, square) or not self:isSquareValid(square) then
+        return false
+    end
+
+    local x2, y2, z2 = self:getSecondSquarePos(square:getX(), square:getY(), square:getZ())
+    local square2 = getCell():getGridSquare(x2, y2, z2)
+    if not square2 or 
+       not ISBuildingObject.isValid(self, square2) or 
+       not self:isSquareValid(square2) then
+        return false
+    end
+
+    return not square:isSomethingTo(square2)
+end
+
+
+function ISBuildTwoTileFurniture:new(sprite, sprite2, northSprite, northSprite2, isCorner, stype, containerType, tabindex, listindex, sel)
+	local o = {};
+	setmetatable(o, self);
+	self.__index = self;
+	o:init();
+
+	o:setSprite(sprite);
+	o:setNorthSprite(northSprite);
+	--o.eastSprite = eastSprite;
+	--o.southSprite = southSprite;
+
+	o.sprite2 = sprite2;
+	o.northSprite2 = northSprite2;
+	--o.eastSprite2 = eastSprite2;
+	--o.southSprite2 = southSprite2;
+	o.stype = stype;
+	o.containerType = containerType;
+	
+	if SandboxVars.IsWallFenceInvincible and stype == 'Fence' then 
+		o.isThumpable = false;
+	end 
+	if SandboxVars.IsAllTileInvincible then 
+		o.isThumpable = false;
+	end 
+	
+	o.isCorner = isCorner
+	print('2 isCorner:',isCorner)
+	
+	o.tabindex = tabindex
+	o.listindex = listindex
+	o.sel = sel
+
+	--o.name = 'Two Tile Furniture';
+	
+	o.needToBeAgainstWall = false
+	o.canBeAlwaysPlaced = true;
+	o.RENDER_SPRITE_CACHE = {}; 
+	
+	return o;
+end
+
+-- 渲染单个部件
+function ISBuildTwoTileFurniture:renderPart(spriteName, x, y, z, isValid, offsetY)
+    if not self.RENDER_SPRITE_CACHE[spriteName] then
+        local sprite = IsoSprite.new()
+        sprite:LoadSingleTexture(spriteName)
+        self.RENDER_SPRITE_CACHE[spriteName] = sprite
+    end
+
+    offsetY = offsetY or 0
+
+    local r, g, b, a = 1, 1, 1, 1.0
+    if not isValid then
+        r, g, b, a = 0.65, 0.2, 0.2, 1.0
+    end
+
+    self.RENDER_SPRITE_CACHE[spriteName]:RenderGhostTileColor(
+        x, y, z, 
+        0, offsetY * Core.getTileScale(), 
+        r, g, b, a
+    )
+end
+
+
+-- 渲染两格预览
+function ISBuildTwoTileFurniture:render(x, y, z, square)
+    local spriteMain = self:getSprite()
+    local spriteSecond = self:getSecondSprite()
+    local x2, y2, z2 = self:getSecondSquarePos(x, y, z)
+    local square2 = getCell():getGridSquare(x2, y2, z2)
+
+    local isMainValid = square and 
+                       ISBuildingObject.isValid(self, square) and 
+                       self:isSquareValid(square)
+    
+    local isSecondValid = square2 and 
+                         ISBuildingObject.isValid(self, square2) and 
+                         self:isSquareValid(square2)
+    
+    local isPathClear = not square:isSomethingTo(square2)  
+    local isValid = isMainValid and isSecondValid and isPathClear
+
+    local offsetY = 0
+    if square then
+        local sharedSprite = getSprite(spriteMain)
+        if sharedSprite then
+            local props = ISMoveableSpriteProps.new(sharedSprite)
+			local objProps = sharedSprite:getProperties();
+			if objProps then 
+				if objProps:has("IsStackable") then
+					offsetY = props:getTotalTableHeight(square)
+				elseif objProps:has("IsTableTop") then
+					local surfaceHeight = tonumber(objProps:get("Surface")) or 0
+					local furnitureHeight = props:getTotalTableHeight(square)
+					offsetY = furnitureHeight - surfaceHeight
+				end
+			end 
+        end
+    end
+
+    --local r, g, b, a = 1, 1, 1, 1.0
+    --if not isValid then
+    --    r, g, b, a = 0.65, 0.2, 0.2, 1.0
+    --end
+	if self.north then 
+		if spriteSecond and spriteMain then 
+			self:renderPart(spriteSecond, x2, y2, z2, isValid, offsetY)
+			self:renderPart(spriteMain, x, y, z, isValid, offsetY)
+		end 
+	else 
+		if spriteSecond and spriteMain then 
+			self:renderPart(spriteMain, x, y, z, isValid, offsetY)
+			self:renderPart(spriteSecond, x2, y2, z2, isValid, offsetY)
+		end 
+	end 
+	--if self.west or self.east then 
+	--	if spriteSecond and spriteMain then 
+	--		self:renderPart(spriteSecond, x2, y2, z2, isValid, offsetY)
+	--		self:renderPart(spriteMain, x, y, z, isValid, offsetY)
+	--	end 
+	--else 
+	--	if spriteSecond and spriteMain then 
+	--		self:renderPart(spriteMain, x, y, z, isValid, offsetY)
+	--		self:renderPart(spriteSecond, x2, y2, z2, isValid, offsetY)
+	--	end 
+	--end 
+end
+

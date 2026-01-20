@@ -1,0 +1,9 @@
+ContextMenu_CN = {
+	ContextMenu_BuildingCraft = "建造工艺",
+	ContextMenu_BulbConversion = "转换",
+	ContextMenu_ConversionTo = "转换为",
+	ContextMenu_ConversionOne = "转换一个",
+	ContextMenu_ConversionHalf = "转换一半",
+	ContextMenu_ConversionAll = "转换全部",
+	ContextMenu_DeleteStreetCurb = "删除马路牙子",
+}
